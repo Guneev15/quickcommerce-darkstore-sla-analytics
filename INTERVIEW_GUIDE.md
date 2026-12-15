@@ -1,17 +1,17 @@
-# 🎓 Plain-English Concept & Interview Guide — Dark-Store SLA Analytics
+# Concept & Interview Guide — Dark-Store Delivery SLA Analysis
 
-Designed so any data analyst fresher can explain **every metric, SQL query, and chart** confidently in an interview—without jargon.
+Designed so any data analyst can explain **every metric, SQL query, and chart** clearly in an interview—without jargon.
 
 ---
 
-## 1. Plain-English Core Concepts
+## 1. Core Concepts
 
 ### What is P50 vs. P90 (and why not just use Average)?
 Imagine 10 people waiting for groceries: 9 people get their bag in 9 minutes, and 1 person waits 30 minutes.
 - The **Average (Mean)** gets pulled up by extremes and hides whether the problem is rare or widespread.
 - **P50 (Median — 10.20 min in our data):** Line up all 18,000 orders from fastest to slowest. The order right in the middle took **10.20 minutes**. Half of customers were faster, half were slower.
 - **P90 (90th Percentile — 16.21 min in our data):** 90% of customers got their order within **16.21 minutes**, while the worst 10% waited even longer.  
-**Why interviewers love P90:** In operations and tech, **P50 measures your typical promise; P90 measures how badly your system breaks during rush hour**.
+**Why interviewers ask about P90:** In operations and tech, **P50 measures your typical promise; P90 measures how badly your system degrades during rush hour**.
 
 ### What is SLA Breach Rate (> 12 min)?
 An **SLA (Service Level Agreement)** is the promise made to customers. Even if marketing says "10-minute delivery," ops teams set a hard SLA guardrail at **12.0 minutes**. Any order where `total_delivery_min > 12.0` gets `sla_breach_flag = 1`. In our dataset, **32.37%** of orders breached 12 minutes.
@@ -19,33 +19,33 @@ An **SLA (Service Level Agreement)** is the promise made to customers. Even if m
 ### How does Bottleneck Attribution work?
 Delivery isn't one black box—it's three stages added together:
 $$\text{Total Time} = \text{Pick \& Pack} + \text{Rider Wait} + \text{Last-Mile Transit}$$
-We compare each store's median stage time against healthy benchmark targets (`Pick ≤ 2.5m`, `Wait ≤ 1.6m`, `Transit ≤ 3.8m`). Whichever stage has the **largest excess minutes** above benchmark is labeled that store's **Primary Bottleneck**:
-- **Powai (`DS-MUM-POW`):** `wait_excess_min = 2.43m` (75.8% of its delay) → **Rider Dispatch Queue** (not enough riders).
-- **Koramangala (`DS-BLR-KOR`):** `pick_excess_min = 2.34m` (90.3% of its delay) → **Picker Understaffing** (too few packers inside the store).
-- **Andheri West (`DS-MUM-AND`):** `transit_excess_min = 1.61m` (62.0% of its delay) → **Transit & Weather Friction** (large delivery radius + monsoon rain).
+We compare each store's median stage time against healthy benchmark targets (`Pick <= 2.5m`, `Wait <= 1.6m`, `Transit <= 3.8m`). Whichever stage has the **largest excess minutes** above benchmark is labeled that store's **Primary Bottleneck**:
+- **Powai (`DS-MUM-POW`):** `wait_excess_min = 2.43m` (75.8% of its delay) -> **Rider Dispatch Queue** (not enough riders).
+- **Koramangala (`DS-BLR-KOR`):** `pick_excess_min = 2.34m` (90.3% of its delay) -> **Picker Understaffing** (too few packers inside the store).
+- **Andheri West (`DS-MUM-AND`):** `transit_excess_min = 1.61m` (62.0% of its delay) -> **Transit & Weather Friction** (large delivery radius + monsoon rain).
 
 ### How does the Inventory & Spoilage Quadrant work?
 Every SKU can lose money in two opposite ways:
-1. **Stockout Lost GMV (Too little stock):** Customers wanted to buy it, shelf was empty → lost sales.
-2. **Spoilage Cost (Too much stock):** Perishables (milk, tomatoes, bread) expired before selling → wasted inventory cost.
+1. **Stockout Lost GMV (Too little stock):** Customers wanted to buy it, shelf was empty -> lost sales.
+2. **Spoilage Cost (Too much stock):** Perishables (milk, tomatoes, bread) expired before selling -> wasted inventory cost.
 
 Splitting all 120 SKUs at the catalog medians (**₹4,377** stockout GMV, **₹749.50** spoilage cost) creates 4 actionable buckets:
 - **Critical Dual-Leak (34 SKUs):** High stockouts *and* high spoilage (poor demand timing—order smaller batches more frequently).
-- **Under-Stocked Winners (26 SKUs):** High stockouts, low spoilage (raise safety stock immediately!).
+- **Under-Stocked Winners (26 SKUs):** High stockouts, low spoilage (raise safety stock immediately).
 - **Over-Stocked Perishables (26 SKUs):** Low stockouts, high spoilage (cut order quantities or run flash markdowns).
 - **Healthy Balance (34 SKUs):** Keep current replenishment rules.
 
 ---
 
-## 2. How the SQLite Queries Work (Simple Walkthrough)
+## 2. How the SQLite Queries Work
 In `src/analytics.py`, we join `orders` with `stores` and `skus`:
-- `AVG(o.sla_breach_flag) * 100.0` computes the exact breach percentage because `sla_breach_flag` is `1` or `0` (the average of 1s and 0s is the proportion!).
+- `AVG(o.sla_breach_flag) * 100.0` computes the exact breach percentage because `sla_breach_flag` is `1` or `0` (the average of 1s and 0s is the proportion).
 - `WHERE s.zone IN (...) AND o.weather_condition IN (...)` uses **parameterized `?` placeholders** so user sidebar filters never risk SQL injection.
 - `sqlite3` handles filtering and grouping fast at the database layer, while `pandas` computes exact percentiles (`quantile(0.50)`, `quantile(0.90)`) cleanly since SQLite has no built-in `PERCENTILE_CONT` function.
 
 ---
 
-## 3. Top 5 Interview Questions & Crisp Answers
+## 3. Top 5 Interview Questions & Answers
 
 **Q1: Why didn't you just add riders to every slow dark store?**  
 > *"Because Koramangala has a 40.38% breach rate caused 90.3% by Pick & Pack delays (2.34m excess), while its rider wait excess is only 0.05m. Adding riders there would just make more riders stand idle outside the store. You have to fix the binding constraint per store: pickers in Koramangala, riders in Powai, and smaller radius/weather surge buffers in Andheri."*

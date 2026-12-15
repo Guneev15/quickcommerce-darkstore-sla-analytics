@@ -1,4 +1,4 @@
-# ⚡ 10-Minute Delivery Dark-Store SLA & Rider Bottleneck Analyzer
+# Dark-Store Delivery SLA Analysis
 
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://quickcommerce-darkstore-sl-gigqtc7ptagcxvxl97t4zd.streamlit.app/)
 **Live Demo:** https://quickcommerce-darkstore-sl-gigqtc7ptagcxvxl97t4zd.streamlit.app/
@@ -8,7 +8,7 @@ It diagnoses *why* 10-minute grocery deliveries miss their **12-minute SLA thres
 
 ---
 
-## 🎯 Business Problem
+## Business Problem
 In 10-minute quick-commerce (Blinkit / Zepto / Instacart style dark stores), looking only at **average delivery time** hides operational failures:
 - Overall **Mean delivery time is 10.86 min** and **P50 (median) is 10.20 min**, which looks close to target.
 - Yet **32.37% of orders (5,826 / 18,000)** breach the **12-minute SLA**, and **P90 tail latency hits 16.21 min**—causing customer churn, late-delivery coupons, and rider burnout.
@@ -17,7 +17,7 @@ Operations leaders need to know **which stage** broke (`Pick & Pack`, `Rider Wai
 
 ---
 
-## 📊 Key Findings (Verified on 18,000 Orders / 60 Days)
+## Key Findings (Verified on 18,000 Orders / 60 Days)
 
 ### 1. Stage-by-Stage Delivery Decomposition
 | Stage | Mean (min) | P50 (min) | P90 (min) | Share of Mean Time |
@@ -28,7 +28,7 @@ Operations leaders need to know **which stage** broke (`Pick & Pack`, `Rider Wai
 | **Total Delivery Time** | **10.86** | **10.20** | **16.21** | **100.0%** |
 
 ### 2. Store Bottleneck Attribution
-| Store | Zone | Orders | SLA Breach % | P50 (m) | P90 (m) | #1 Bottleneck |
+| Store | Zone | Orders | SLA Breach % | P50 (m) | P90 (m) | Primary Bottleneck |
 |---|---|---:|---:|---:|---:|---|
 | **Powai Dark Store** (`DS-MUM-POW`) | Central Zone | 2,694 | 46.70% | 11.64 | 19.14 | Rider Dispatch Queue (75.8% of excess) |
 | **Koramangala Dark Store** (`DS-BLR-KOR`) | South Zone | 3,725 | 40.38% | 11.10 | 16.85 | Picker Understaffing (90.3% of excess) |
@@ -40,14 +40,14 @@ Operations leaders need to know **which stage** broke (`Pick & Pack`, `Rider Wai
 ### 3. Weather Stress & Inventory Leaks
 - **Weather Impact:** SLA breach jumps from **27.27%** in `Clear` weather (4.17m avg transit) to **41.88%** in `Light Rain` (5.17m) and **55.40%** in `Heavy Rain` (6.31m).
 - **SKU Inventory Quadrant (120 SKUs):** Splitting by catalog medians (**₹4,377** stockout lost GMV; **₹749.50** spoilage cost) exposes **34 Critical Dual-Leak SKUs** losing **₹4,11,080** in stockout GMV alongside **₹1,18,908** in spoilage waste.
-- **What-If Staffing Impact (+25% Pickers, +20% Riders):** Cuts SLA breach from **32.37% → 22.16%** (-10.21 pp / **31.5% relative reduction**), lowers P90 from **16.21m → 14.37m**, saves **1,837 late orders**, and protects **₹1,10,298** in GMV.
+- **What-If Staffing Impact (+25% Pickers, +20% Riders):** Cuts SLA breach from **32.37% -> 22.16%** (-10.21 pp / **31.5% relative reduction**), lowers P90 from **16.21m -> 14.37m**, saves **1,837 late orders**, and protects **₹1,10,298** in GMV.
 
 ---
 
-## 🏗️ Project Structure
+## Project Structure
 ```text
 quickcommerce-darkstore-sla-analytics/
-├── .streamlit/config.toml        # Dark slate executive theme
+├── .streamlit/config.toml        # Light minimalist theme
 ├── data/
 │   ├── darkstore.db              # SQLite DB (stores, skus, orders)
 │   ├── stores.csv
@@ -61,15 +61,15 @@ quickcommerce-darkstore-sla-analytics/
 │   └── analytics.py              # SQLite queries, P50/P90, quadrant & simulator
 ├── tests/
 │   └── test_core.py              # unittest suite
-├── app.py                        # 4-tab Streamlit + Plotly dashboard
-├── INTERVIEW_GUIDE.md            # Plain-English concepts & interview Q&A
+├── app.py                        # 4-view Streamlit + Plotly dashboard
+├── INTERVIEW_GUIDE.md            # Core concepts & interview Q&A
 ├── requirements.txt
 └── README.md
 ```
 
 ---
 
-## 🚀 Quickstart
+## Quickstart
 
 ```bash
 # 1. Install dependencies
@@ -87,8 +87,8 @@ streamlit run app.py
 
 ---
 
-## 🖥️ Dashboard Walkthrough (4 Tabs)
-1. **SLA Bottleneck Breakdown:** Plotly Waterfall decomposing Pick & Pack, Rider Wait, and Transit against the 12-min SLA line + P50 vs. P90 grouped bar by store + bottleneck attribution table.
-2. **Peak & Weather Stress Map:** Hour × Store SLA breach heatmap + Transit Time by Distance & Weather curves.
-3. **Inventory & Spoilage Quadrant:** 4-quadrant bubble scatter of Stockout Lost GMV vs. Spoilage Cost across 120 SKUs.
-4. **What-If Ops Simulator & Plain-English Guide:** Live sliders for picker/rider expansion + plain-English explanation of P50/P90 and inspectable SQLite SQL queries.
+## Dashboard Walkthrough (4 Views)
+1. **Overview:** Plotly Waterfall decomposing Pick & Pack, Rider Wait, and Transit against the 12-min SLA line + P50 vs. P90 grouped bar by store + bottleneck attribution table.
+2. **Time & Weather:** Hour x Store SLA breach heatmap + Transit Time by Distance & Weather curves + Weather impact on rider wait and transit.
+3. **Inventory & What-If:** 4-quadrant bubble scatter of Stockout Lost GMV vs. Spoilage Cost across 120 SKUs + live staffing simulator for picker/rider expansion.
+4. **Notes:** Plain-English explanation of P50/P90, simulator assumptions, and inspectable SQLite SQL queries.

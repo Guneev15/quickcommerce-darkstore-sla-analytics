@@ -1,10 +1,9 @@
-"""Streamlit Executive Dashboard: 10-Minute Delivery Dark-Store SLA & Rider Bottleneck Analyzer."""
+"""Streamlit Dashboard: Dark-Store Delivery SLA Analysis."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -31,92 +30,146 @@ DATA_DIR = APP_ROOT / "data"
 DB_PATH = DATA_DIR / "darkstore.db"
 
 st.set_page_config(
-    page_title="Dark-Store SLA & Rider Bottleneck Analyzer",
-    page_icon="⚡",
+    page_title="Dark-Store SLA Analysis",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 CUSTOM_CSS = """
 <style>
+    .stApp {
+        background-color: #FFFFFF;
+        color: #111827;
+    }
+    section[data-testid="stSidebar"] {
+        background-color: #F9FAFB;
+        border-right: 1px solid #E5E7EB;
+    }
     .block-container {
-        padding-top: 1.4rem;
-        padding-bottom: 2rem;
+        padding-top: 1.6rem;
+        padding-bottom: 2.5rem;
+        max-width: 1220px;
     }
-    .hero-banner {
-        background: linear-gradient(135deg, #111827 0%, #0F172A 60%, #1E293B 100%);
-        border: 1px solid rgba(56, 189, 248, 0.25);
-        border-radius: 14px;
-        padding: 1.25rem 1.5rem;
-        margin-bottom: 1.2rem;
+    .page-header {
+        padding-bottom: 0.9rem;
+        margin-bottom: 1.15rem;
+        border-bottom: 1px solid #E5E7EB;
     }
-    .hero-title {
-        font-size: 1.65rem;
-        font-weight: 700;
-        color: #F8FAFC;
+    .page-header h1 {
+        font-size: 1.6rem;
+        font-weight: 600;
+        color: #111827;
         margin: 0 0 0.25rem 0;
         letter-spacing: -0.02em;
+        line-height: 1.25;
     }
-    .hero-subtitle {
-        font-size: 0.94rem;
-        color: #94A3B8;
+    .page-header p {
+        font-size: 0.92rem;
+        color: #6B7280;
         margin: 0;
     }
+    div[data-testid="stRadio"] > div[role="radiogroup"] {
+        display: flex;
+        flex-direction: row;
+        gap: 1.75rem;
+        border-bottom: 1px solid #E5E7EB;
+        padding-bottom: 0;
+        margin-bottom: 1.35rem;
+    }
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label {
+        margin: 0 !important;
+        padding: 0.5rem 0.1rem 0.65rem 0.1rem !important;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px !important;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label > div:first-child {
+        display: none !important;
+    }
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label p {
+        font-size: 0.92rem !important;
+        font-weight: 500 !important;
+        color: #6B7280 !important;
+        margin: 0 !important;
+    }
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label:hover p {
+        color: #111827 !important;
+    }
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) {
+        border-bottom: 2px solid #2563EB !important;
+    }
+    div[data-testid="stRadio"] > div[role="radiogroup"] > label:has(input:checked) p {
+        color: #111827 !important;
+        font-weight: 600 !important;
+    }
     .kpi-card {
-        background: linear-gradient(180deg, #111827 0%, #0F172A 100%);
-        border: 1px solid #1E293B;
-        border-top: 3px solid #38BDF8;
-        border-radius: 12px;
-        padding: 0.95rem 1.05rem;
-        box-shadow: 0 4px 16px rgba(2, 6, 23, 0.45);
-    }
-    .kpi-card.warn {
-        border-top-color: #F59E0B;
-    }
-    .kpi-card.danger {
-        border-top-color: #F43F5E;
-    }
-    .kpi-card.success {
-        border-top-color: #10B981;
+        background: #FFFFFF;
+        border: 1px solid #E5E7EB;
+        border-radius: 8px;
+        padding: 0.9rem 1rem;
     }
     .kpi-label {
-        font-size: 0.78rem;
+        font-size: 0.74rem;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: #94A3B8;
+        letter-spacing: 0.05em;
+        color: #6B7280;
         margin-bottom: 0.35rem;
         font-weight: 600;
     }
     .kpi-value {
-        font-size: 1.65rem;
-        font-weight: 700;
-        color: #F8FAFC;
-        line-height: 1.15;
+        font-size: 1.52rem;
+        font-weight: 600;
+        color: #111827;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
     }
     .kpi-delta {
         font-size: 0.80rem;
-        color: #CBD5E1;
-        margin-top: 0.32rem;
+        color: #6B7280;
+        margin-top: 0.35rem;
+        font-variant-numeric: tabular-nums;
     }
-    .insight-box {
-        background-color: #111827;
-        border-left: 4px solid #38BDF8;
-        border-radius: 8px;
-        padding: 0.85rem 1rem;
-        margin: 0.6rem 0 1rem 0;
-        color: #E2E8F0;
-        font-size: 0.91rem;
+    .kpi-delta.danger {
+        color: #DC2626;
+    }
+    .kpi-delta.success {
+        color: #059669;
+    }
+    .kpi-delta.accent {
+        color: #2563EB;
+    }
+    .note-callout {
+        background-color: #F9FAFB;
+        border: 1px solid #E5E7EB;
+        border-left: 3px solid #2563EB;
+        border-radius: 6px;
+        padding: 0.8rem 1rem;
+        margin: 0.5rem 0 1.1rem 0;
+        color: #374151;
+        font-size: 0.9rem;
+    }
+    .section-heading {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #111827;
+        margin: 0.25rem 0 0.65rem 0;
+    }
+    .spacer-md {
+        height: 1.1rem;
     }
 </style>
 """
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 PLOTLY_LAYOUT = dict(
-    template="plotly_dark",
-    paper_bgcolor="rgba(0,0,0,0)",
-    plot_bgcolor="#0F172A",
-    font=dict(color="#F8FAFC", family="sans-serif"),
-    margin=dict(l=40, r=25, t=50, b=40),
+    template="plotly_white",
+    paper_bgcolor="#FFFFFF",
+    plot_bgcolor="#FFFFFF",
+    font=dict(color="#111827", family="sans-serif", size=12),
+    margin=dict(l=40, r=24, t=40, b=40),
+    xaxis=dict(showgrid=False, linecolor="#E5E7EB", tickfont=dict(color="#6B7280")),
+    yaxis=dict(gridcolor="#F3F4F6", zerolinecolor="#E5E7EB", tickfont=dict(color="#6B7280")),
 )
 
 
@@ -142,14 +195,14 @@ def get_orders(zones: tuple[str, ...], weather: tuple[str, ...], windows: tuple[
     )
 
 
-def render_kpi_card(label: str, value: str, delta: str, variant: str = "") -> None:
-    css_class = f"kpi-card {variant}".strip()
+def render_kpi_card(label: str, value: str, delta: str, delta_tone: str = "") -> None:
+    delta_cls = f"kpi-delta {delta_tone}".strip()
     st.markdown(
         f"""
-        <div class="{css_class}">
+        <div class="kpi-card">
             <div class="kpi-label">{label}</div>
             <div class="kpi-value">{value}</div>
-            <div class="kpi-delta">{delta}</div>
+            <div class="{delta_cls}">{delta}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -170,18 +223,16 @@ def main() -> None:
 
     st.markdown(
         """
-        <div class="hero-banner">
-            <div class="hero-title">⚡ 10-Minute Dark-Store SLA & Rider Bottleneck Analyzer</div>
-            <div class="hero-subtitle">
-                End-to-end fulfillment telemetry across 6 city dark stores, 120 SKUs, and 60 days of 10-minute delivery operations.
-            </div>
+        <div class="page-header">
+            <h1>Dark-Store Delivery SLA Analysis</h1>
+            <p>Fulfillment latency, stage bottlenecks, and inventory losses across 6 dark stores and 120 SKUs over 60 days.</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
     # Sidebar Filters
-    st.sidebar.header("🎛️ Operational Filters")
+    st.sidebar.header("Filters")
     all_zones = sorted(stores_df["zone"].unique().tolist())
     all_weather = ["Clear", "Light Rain", "Heavy Rain"]
     all_windows = ["Morning Peak", "Midday", "Evening Peak", "Late Night"]
@@ -192,18 +243,26 @@ def main() -> None:
 
     st.sidebar.markdown("---")
     st.sidebar.caption(
-        f"**SLA Target:** ≤ {SLA_TARGET_MIN:.0f} min total delivery\n\n"
-        "**Database:** `data/darkstore.db` (SQLite)"
+        f"SLA Threshold: <= {SLA_TARGET_MIN:.0f} min total delivery\n\n"
+        "Source: `data/darkstore.db`"
     )
 
     if not selected_zones or not selected_weather or not selected_windows:
-        st.warning("Please select at least one option in each sidebar filter to view analytics.")
+        st.warning("Select at least one option in each sidebar filter to view results.")
         return
 
     orders_df = get_orders(tuple(selected_zones), tuple(selected_weather), tuple(selected_windows))
     if orders_df.empty:
         st.warning("No orders match the current filter selection.")
         return
+
+    # Top Navigation (renders only the active view)
+    active_view = st.radio(
+        "Navigation",
+        ["Overview", "Time & Weather", "Inventory & What-If", "Notes"],
+        horizontal=True,
+        label_visibility="collapsed",
+    )
 
     # Top KPI Strip
     total_orders = len(orders_df)
@@ -218,34 +277,27 @@ def main() -> None:
     with c1:
         render_kpi_card("Fulfilled Orders", f"{total_orders:,}", f"GMV: {format_inr(total_gmv)}")
     with c2:
-        variant = "danger" if breach_rate > 30 else ("warn" if breach_rate > 20 else "success")
-        render_kpi_card("SLA Breach (>12m)", f"{breach_rate:.1f}%", f"{breached_count:,} late orders", variant)
+        tone = "danger" if breach_rate > 25 else "success"
+        render_kpi_card("SLA Breach (>12m)", f"{breach_rate:.1f}%", f"{breached_count:,} late orders", tone)
     with c3:
-        render_kpi_card("P50 Delivery Time", f"{p50_total:.2f} min", "Median customer experience", "success" if p50_total <= 10.5 else "warn")
+        render_kpi_card("P50 Delivery Time", f"{p50_total:.2f} min", "Median order time", "success" if p50_total <= 10.5 else "")
     with c4:
-        render_kpi_card("P90 Delivery Time", f"{p90_total:.2f} min", "Tail-latency stress (worst 10%)", "danger" if p90_total > 15 else "warn")
+        render_kpi_card("P90 Delivery Time", f"{p90_total:.2f} min", "Slowest 10% threshold", "danger" if p90_total > 14 else "")
     with c5:
-        render_kpi_card("60d Inventory Leak", format_inr(total_leak), "Stockout GMV + Spoilage Cost", "warn")
+        render_kpi_card("60d Inventory Leak", format_inr(total_leak), "Stockout GMV + Spoilage")
 
-    st.markdown("<div style='height: 0.6rem;'></div>", unsafe_allow_html=True)
+    st.markdown("<div class='spacer-md'></div>", unsafe_allow_html=True)
 
-    tab1, tab2, tab3, tab4 = st.tabs([
-        "📊 SLA Bottleneck Breakdown",
-        "🔥 Peak & Weather Stress Map",
-        "📦 Inventory & Spoilage Quadrant",
-        "🧪 What-If Ops Simulator & Plain-English Guide",
-    ])
-
-    # ---------------- TAB 1: SLA Bottleneck Breakdown ----------------
-    with tab1:
+    # ---------------- VIEW 1: Overview ----------------
+    if active_view == "Overview":
         stage_df = compute_sla_stage_decomposition(orders_df)
         store_summary = compute_store_sla_summary(orders_df)
         bottlenecks = compute_store_bottleneck_attribution(orders_df)
 
-        col_left, col_right = st.columns([1.05, 1.25])
+        col_left, col_right = st.columns([1.05, 1.25], gap="large")
 
         with col_left:
-            st.subheader("Stage-by-Stage Delivery Waterfall (Mean Minutes)")
+            st.markdown("<div class='section-heading'>Stage-by-Stage Delivery Waterfall (Mean Minutes)</div>", unsafe_allow_html=True)
             stages_only = stage_df[stage_df["stage_key"] != "total_delivery_min"]
             wf_fig = go.Figure(
                 go.Waterfall(
@@ -256,28 +308,29 @@ def main() -> None:
                     y=stages_only["mean_min"].tolist() + [0],
                     text=[f"{v:.2f}m" for v in stages_only["mean_min"]] + [f"{stage_df.iloc[-1]['mean_min']:.2f}m"],
                     textposition="outside",
-                    increasing={"marker": {"color": "#38BDF8"}},
-                    totals={"marker": {"color": "#818CF8"}},
-                    connector={"line": {"color": "#475569", "width": 1.5}},
+                    increasing={"marker": {"color": "#1F2937"}},
+                    totals={"marker": {"color": "#2563EB"}},
+                    connector={"line": {"color": "#CBD5E1", "width": 1.2}},
                 )
             )
             wf_fig.add_hline(
                 y=SLA_TARGET_MIN,
                 line_dash="dash",
-                line_color="#F43F5E",
+                line_color="#DC2626",
                 annotation_text="12.0m SLA Threshold",
                 annotation_position="top left",
+                annotation_font_color="#DC2626",
             )
             wf_fig.update_layout(
                 **PLOTLY_LAYOUT,
-                height=390,
+                height=380,
                 yaxis_title="Minutes",
                 showlegend=False,
             )
             st.plotly_chart(wf_fig, use_container_width=True)
 
         with col_right:
-            st.subheader("Store Comparison: P50 (Median) vs. P90 (Tail Latency)")
+            st.markdown("<div class='section-heading'>Store Comparison: P50 (Median) vs. P90 (Tail Latency)</div>", unsafe_allow_html=True)
             melted_stores = store_summary.melt(
                 id_vars=["store_name", "sla_breach_rate_pct"],
                 value_vars=["total_p50_min", "total_p90_min"],
@@ -285,8 +338,8 @@ def main() -> None:
                 value_name="Minutes",
             )
             melted_stores["Percentile"] = melted_stores["Percentile"].map({
-                "total_p50_min": "P50 (Typical Order)",
-                "total_p90_min": "P90 (90th Percentile Tail)",
+                "total_p50_min": "P50 (Median)",
+                "total_p90_min": "P90 (90th Percentile)",
             })
             bar_fig = px.bar(
                 melted_stores,
@@ -296,26 +349,29 @@ def main() -> None:
                 barmode="group",
                 text_auto=".1f",
                 color_discrete_map={
-                    "P50 (Typical Order)": "#38BDF8",
-                    "P90 (90th Percentile Tail)": "#F59E0B",
+                    "P50 (Median)": "#94A3B8",
+                    "P90 (90th Percentile)": "#2563EB",
                 },
             )
-            bar_fig.add_hline(y=SLA_TARGET_MIN, line_dash="dash", line_color="#F43F5E")
+            bar_fig.add_hline(y=SLA_TARGET_MIN, line_dash="dash", line_color="#DC2626")
             bar_fig.update_layout(
                 **PLOTLY_LAYOUT,
-                height=390,
+                height=380,
                 xaxis_title="",
                 yaxis_title="Minutes",
                 legend_title="",
+                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
             )
-            bar_fig.update_xaxes(tickangle=-18)
+            bar_fig.update_xaxes(tickangle=-16)
             st.plotly_chart(bar_fig, use_container_width=True)
 
-        st.subheader("Primary Bottleneck Attribution by Dark Store")
+        st.markdown("<div class='spacer-md'></div>", unsafe_allow_html=True)
+        st.markdown("<div class='section-heading'>Primary Bottleneck by Dark Store</div>", unsafe_allow_html=True)
         st.markdown(
-            "<div class='insight-box'>"
+            "<div class='note-callout'>"
             "Each store's median stage duration is compared against healthy operational benchmarks "
-            "(<b>Pick & Pack ≤ 2.5m</b>, <b>Rider Wait ≤ 1.6m</b>, <b>Transit ≤ 3.8m</b>) to pinpoint the #1 root cause."
+            "(<strong>Pick &amp; Pack &lt;= 2.5m</strong>, <strong>Rider Wait &lt;= 1.6m</strong>, <strong>Transit &lt;= 3.8m</strong>) "
+            "to identify the primary source of delay."
             "</div>",
             unsafe_allow_html=True,
         )
@@ -338,30 +394,38 @@ def main() -> None:
         })
         st.dataframe(display_bn, use_container_width=True, hide_index=True)
 
-    # ---------------- TAB 2: Peak & Weather Stress Map ----------------
-    with tab2:
-        st.subheader("Hour × Store SLA Breach Heatmap (% Orders > 12 Minutes)")
+    # ---------------- VIEW 2: Time & Weather ----------------
+    elif active_view == "Time & Weather":
+        st.markdown("<div class='section-heading'>Hour x Store SLA Breach Rate (% Orders &gt; 12 Minutes)</div>", unsafe_allow_html=True)
         matrix = compute_store_hour_breach_matrix(orders_df)
         hm_fig = px.imshow(
             matrix,
-            labels=dict(x="Hour of Day (0–23)", y="Dark Store", color="Breach %"),
+            labels=dict(x="Hour of Day (00-23)", y="Dark Store", color="Breach %"),
             x=[f"{h:02d}:00" for h in matrix.columns],
             y=matrix.index.tolist(),
-            color_continuous_scale=["#0F172A", "#0284C7", "#F59E0B", "#EF4444"],
+            color_continuous_scale=["#F9FAFB", "#DBEAFE", "#2563EB", "#DC2626"],
             aspect="auto",
             text_auto=".0f",
         )
-        hm_fig.update_layout(**PLOTLY_LAYOUT, height=370)
+        hm_fig.update_layout(
+            template="plotly_white",
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
+            font=dict(color="#111827", family="sans-serif", size=12),
+            margin=dict(l=40, r=24, t=24, b=40),
+            height=360,
+        )
         st.plotly_chart(hm_fig, use_container_width=True)
 
-        col_w1, col_w2 = st.columns(2)
+        st.markdown("<div class='spacer-md'></div>", unsafe_allow_html=True)
+        col_w1, col_w2 = st.columns(2, gap="large")
         with col_w1:
-            st.subheader("Transit Time by Distance Bucket & Weather")
+            st.markdown("<div class='section-heading'>Transit Time by Distance Bucket & Weather</div>", unsafe_allow_html=True)
             dist_df = orders_df.copy()
             dist_df["distance_bucket"] = pd.cut(
                 dist_df["distance_km"],
                 bins=[0, 1.0, 1.75, 2.5, 5.0],
-                labels=["< 1.0 km", "1.0–1.75 km", "1.75–2.5 km", "> 2.5 km"],
+                labels=["< 1.0 km", "1.0-1.75 km", "1.75-2.5 km", "> 2.5 km"],
             )
             weather_dist = (
                 dist_df.groupby(["distance_bucket", "weather_condition"], observed=False, as_index=False)
@@ -374,9 +438,9 @@ def main() -> None:
                 color="weather_condition",
                 markers=True,
                 color_discrete_map={
-                    "Clear": "#38BDF8",
-                    "Light Rain": "#F59E0B",
-                    "Heavy Rain": "#F43F5E",
+                    "Clear": "#94A3B8",
+                    "Light Rain": "#2563EB",
+                    "Heavy Rain": "#DC2626",
                 },
             )
             line_fig.update_layout(
@@ -384,12 +448,13 @@ def main() -> None:
                 height=340,
                 xaxis_title="Delivery Radius Bucket",
                 yaxis_title="Avg Transit Time (min)",
-                legend_title="Weather",
+                legend_title="",
+                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
             )
             st.plotly_chart(line_fig, use_container_width=True)
 
         with col_w2:
-            st.subheader("Weather Impact on SLA Breach & Rider Wait")
+            st.markdown("<div class='section-heading'>Weather Impact on Rider Wait & Transit</div>", unsafe_allow_html=True)
             w_summary = (
                 orders_df.groupby("weather_condition", as_index=False)
                 .agg(
@@ -404,27 +469,28 @@ def main() -> None:
                 y=["avg_wait", "avg_transit"],
                 barmode="stack",
                 text_auto=".2f",
-                color_discrete_map={"avg_wait": "#F59E0B", "avg_transit": "#38BDF8"},
+                color_discrete_map={"avg_wait": "#94A3B8", "avg_transit": "#1F2937"},
             )
             w_bar.update_layout(
                 **PLOTLY_LAYOUT,
                 height=340,
                 xaxis_title="Weather Condition",
                 yaxis_title="Mean Minutes (Wait + Transit)",
-                legend_title="Stage",
+                legend_title="",
+                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
             )
             st.plotly_chart(w_bar, use_container_width=True)
 
-    # ---------------- TAB 3: Inventory & Spoilage Quadrant ----------------
-    with tab3:
+    # ---------------- VIEW 3: Inventory & What-If ----------------
+    elif active_view == "Inventory & What-If":
         quad_df, stockout_thr, spoilage_thr = classify_sku_inventory_quadrant(skus_df)
 
-        st.subheader("SKU Inventory Health: Stockout Lost GMV vs. Spoilage Waste (60 Days)")
+        st.markdown("<div class='section-heading'>SKU Inventory Health: Stockout Lost GMV vs. Spoilage Waste (60 Days)</div>", unsafe_allow_html=True)
         st.markdown(
-            f"<div class='insight-box'>"
-            f"Quadrant thresholds set at catalog medians — <b>Stockout Lost GMV ≥ ₹{stockout_thr:,.0f}</b> and "
-            f"<b>Spoilage Cost ≥ ₹{spoilage_thr:,.0f}</b>. Focus replenishment automation on <b>Critical Dual-Leak</b> "
-            f"and <b>Under-Stocked Winners</b>."
+            f"<div class='note-callout'>"
+            f"Quadrant thresholds set at catalog medians: <strong>Stockout Lost GMV &gt;= ₹{stockout_thr:,.0f}</strong> and "
+            f"<strong>Spoilage Cost &gt;= ₹{spoilage_thr:,.0f}</strong>. Prioritize replenishment fixes on "
+            f"<strong>Critical Dual-Leak</strong> and <strong>Under-Stocked Winners</strong>."
             f"</div>",
             unsafe_allow_html=True,
         )
@@ -444,20 +510,20 @@ def main() -> None:
                 "units_sold_60d": True,
             },
             color_discrete_map={
-                "Critical Dual-Leak": "#F43F5E",
-                "Under-Stocked Winners": "#F59E0B",
-                "Over-Stocked Perishables": "#A855F7",
-                "Healthy Balance": "#10B981",
+                "Critical Dual-Leak": "#DC2626",
+                "Under-Stocked Winners": "#2563EB",
+                "Over-Stocked Perishables": "#1F2937",
+                "Healthy Balance": "#94A3B8",
             },
         )
-        q_fig.add_vline(x=stockout_thr, line_dash="dash", line_color="#64748B")
-        q_fig.add_hline(y=spoilage_thr, line_dash="dash", line_color="#64748B")
+        q_fig.add_vline(x=stockout_thr, line_dash="dash", line_color="#9CA3AF")
+        q_fig.add_hline(y=spoilage_thr, line_dash="dash", line_color="#9CA3AF")
         q_fig.update_layout(
             **PLOTLY_LAYOUT,
-            height=440,
-            xaxis_title="Stockout Lost GMV (₹, 60d)",
-            yaxis_title="Spoilage Waste Cost (₹, 60d)",
-            legend_title="Quadrant",
+            height=420,
+            xaxis_title="Stockout Lost GMV (INR, 60d)",
+            yaxis_title="Spoilage Waste Cost (INR, 60d)",
+            legend_title="",
         )
         st.plotly_chart(q_fig, use_container_width=True)
 
@@ -471,26 +537,25 @@ def main() -> None:
             )
             .sort_values("total_leak", ascending=False)
         )
-        col_q1, col_q2 = st.columns([1, 1.3])
+        col_q1, col_q2 = st.columns([1, 1.3], gap="large")
         with col_q1:
-            st.markdown("**Quadrant Financial Summary**")
+            st.markdown("<div class='section-heading'>Quadrant Financial Summary</div>", unsafe_allow_html=True)
             st.dataframe(q_summary.round(0), use_container_width=True, hide_index=True)
         with col_q2:
-            st.markdown("**Top 10 Highest-Leak SKUs (Action List)**")
+            st.markdown("<div class='section-heading'>Top 10 Highest-Leak SKUs</div>", unsafe_allow_html=True)
             top_leaks = quad_df.sort_values("total_leak_inr", ascending=False).head(10)[[
                 "sku_name", "category", "quadrant", "stockout_lost_gmv_inr", "spoilage_cost_inr", "total_leak_inr"
             ]]
             st.dataframe(top_leaks, use_container_width=True, hide_index=True)
 
-    # ---------------- TAB 4: What-If Ops Simulator & Plain-English Guide ----------------
-    with tab4:
-        st.subheader("🧪 What-If Staffing & Dispatch Capacity Simulator")
-        st.write(
-            "Adjust picker and rider capacity increases below to estimate how staffing fixes reduce tail latency (P90), "
-            "SLA breaches (>12 min), and churn/compensation GMV risk across the currently filtered orders."
+        st.markdown("---")
+        st.markdown("<div class='section-heading'>Staffing & Dispatch Capacity What-If Simulation</div>", unsafe_allow_html=True)
+        st.caption(
+            "Adjust picker and rider capacity increases to estimate impacts on tail latency (P90), "
+            "SLA breaches (>12 min), and churn/compensation GMV risk across the filtered orders."
         )
 
-        s_col1, s_col2 = st.columns(2)
+        s_col1, s_col2 = st.columns(2, gap="large")
         with s_col1:
             extra_pickers = st.slider("Add Dark-Store Pickers (%)", min_value=0, max_value=60, value=25, step=5)
         with s_col2:
@@ -510,24 +575,25 @@ def main() -> None:
             render_kpi_card(
                 "Projected SLA Breach",
                 f"{sim['projected_breach_pct']:.1f}%",
-                f"-{sim['breach_reduction_pp']:.1f} pp ({sim['breach_relative_drop_pct']:.1f}% relative drop)",
+                f"-{sim['breach_reduction_pp']:.1f} pp ({sim['breach_relative_drop_pct']:.1f}% relative)",
                 "success",
             )
         with m3:
             render_kpi_card(
                 "Late Orders Eliminated",
                 f"{sim['orders_saved']:,}",
-                f"Out of {sim['baseline_breached_orders']:,} breached orders",
-                "success",
+                f"Out of {sim['baseline_breached_orders']:,} breached",
+                "accent",
             )
         with m4:
             render_kpi_card(
                 "Estimated GMV Protected",
                 format_inr(sim["gmv_protected_inr"]),
-                "At 18% breach coupon/churn risk",
+                "At 18% breach churn/coupon risk",
                 "success",
             )
 
+        st.markdown("<div class='spacer-md'></div>", unsafe_allow_html=True)
         comp_df = pd.DataFrame({
             "Scenario": ["Baseline", "Baseline", "With Staffing Fix", "With Staffing Fix"],
             "Metric": ["P50 Delivery (min)", "P90 Delivery (min)", "P50 Delivery (min)", "P90 Delivery (min)"],
@@ -540,29 +606,44 @@ def main() -> None:
             color="Scenario",
             barmode="group",
             text_auto=".2f",
-            color_discrete_map={"Baseline": "#64748B", "With Staffing Fix": "#10B981"},
+            color_discrete_map={"Baseline": "#94A3B8", "With Staffing Fix": "#2563EB"},
         )
-        sim_fig.add_hline(y=SLA_TARGET_MIN, line_dash="dash", line_color="#F43F5E", annotation_text="12m SLA")
-        sim_fig.update_layout(**PLOTLY_LAYOUT, height=340, xaxis_title="", yaxis_title="Minutes")
+        sim_fig.add_hline(y=SLA_TARGET_MIN, line_dash="dash", line_color="#DC2626", annotation_text="12m SLA")
+        sim_fig.update_layout(
+            **PLOTLY_LAYOUT,
+            height=330,
+            xaxis_title="",
+            yaxis_title="Minutes",
+            legend_title="",
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        )
         st.plotly_chart(sim_fig, use_container_width=True)
 
-        st.markdown("---")
-        st.subheader("📘 Plain-English Guide: P50 vs. P90 & SQL Logic")
-        g1, g2 = st.columns(2)
+    # ---------------- VIEW 4: Notes ----------------
+    else:
+        st.markdown("<div class='section-heading'>Methodology & Metric Definitions</div>", unsafe_allow_html=True)
+        g1, g2 = st.columns(2, gap="large")
         with g1:
             st.markdown(
                 """
                 **Why P50 and P90 matter more than Average (Mean):**
-                - **P50 (Median):** Half of customers get their order faster than this time, and half wait longer. It measures the *typical* promise (e.g., ~10 minutes).
-                - **P90 (90th Percentile):** 9 out of 10 orders arrive within this time, while the slowest 10% wait longer. Averages hide angry customers; **P90 exposes peak-hour collapses**.
-                - **Stage Decomposition:** Splitting delivery into `Pick & Pack + Rider Wait + Transit` proves *who* caused the delay—warehouse staff, rider shortage, or monsoon traffic.
+                - **P50 (Median):** Half of customers receive their order faster than this time, and half wait longer. It measures the typical customer promise.
+                - **P90 (90th Percentile):** 9 out of 10 orders arrive within this threshold, while the slowest 10% wait longer. Averages hide tail failures; P90 exposes peak-hour strain.
+                - **Stage Decomposition:** Splitting total time into `Pick & Pack + Rider Wait + Transit` isolates whether delays come from indoor picking, rider dispatch queues, or street transit.
+                """
+            )
+            st.markdown(
+                """
+                **What-If Capacity Assumptions:**
+                - Staffing additions follow diminishing returns (`1 / (1 + 0.85 * pct)`) with physical floors (`0.90 min` pick & pack, `0.35 min` rider handoff).
+                - Street transit time remains unchanged when adding indoor pickers or dispatch riders.
                 """
             )
         with g2:
-            st.markdown("**Core SQLite Queries Powering This Dashboard**")
-            with st.expander("View Store SLA Aggregation SQL"):
+            st.markdown("**Core SQLite Queries**")
+            with st.expander("Store SLA Aggregation SQL", expanded=True):
                 st.code(SQL_STORE_SLA_SUMMARY.strip(), language="sql")
-            with st.expander("View SKU Stockout & Spoilage Join SQL"):
+            with st.expander("SKU Stockout & Spoilage Join SQL"):
                 st.code(SQL_SKU_QUADRANT_BASE.strip(), language="sql")
 
 
