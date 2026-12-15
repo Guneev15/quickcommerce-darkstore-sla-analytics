@@ -1,0 +1,121 @@
+sku_id,sku_name,category,unit_price_inr,unit_cost_inr,shelf_life_days,is_perishable,units_sold_60d,revenue_60d_inr,stockout_events_60d,stockout_lost_gmv_inr,spoilage_units_60d,spoilage_cost_inr
+SKU-001,Organic Tomato,Fresh Produce,48.0,34.37,4,1,379,18192.0,27,2736.0,61,2096.57
+SKU-002,Baby Spinach,Fresh Produce,66.0,43.72,2,1,259,17094.0,21,2244.0,65,2841.8
+SKU-003,Hass Avocado,Fresh Produce,115.0,82.22,2,1,374,43010.0,14,3105.0,73,6002.06
+SKU-004,Red Onion,Fresh Produce,156.0,105.72,3,1,351,54756.0,50,12792.0,47,4968.84
+SKU-005,Farm Potato,Fresh Produce,49.0,36.93,3,1,392,19208.0,19,2352.0,74,2732.82
+SKU-006,Crisp Cucumber,Fresh Produce,60.0,43.47,4,1,478,28680.0,18,2400.0,80,3477.6
+SKU-007,Coriander Bunch,Fresh Produce,140.0,103.68,4,1,344,48160.0,42,11200.0,19,1969.92
+SKU-008,Green Capsicum,Fresh Produce,120.0,83.0,2,1,779,93480.0,29,6120.0,234,19422.0
+SKU-009,Sweet Corn,Fresh Produce,99.0,71.57,2,1,317,31383.0,27,6138.0,37,2648.09
+SKU-010,Button Mushroom,Fresh Produce,107.0,76.23,2,1,184,19688.0,11,2782.0,35,2668.05
+SKU-011,Alphonso Mango,Fresh Produce,181.0,122.49,3,1,109,19729.0,9,3439.0,15,1837.35
+SKU-012,Fuji Apple,Fresh Produce,154.0,104.65,4,1,260,40040.0,16,5698.0,28,2930.2
+SKU-013,Robusta Banana,Fresh Produce,72.0,53.71,4,1,380,27360.0,31,4536.0,15,805.65
+SKU-014,Seedless Grapes,Fresh Produce,159.0,110.27,4,1,110,17490.0,5,1590.0,22,2425.94
+SKU-015,Pomegranate,Fresh Produce,121.0,85.08,3,1,219,26499.0,19,5324.0,20,1701.6
+SKU-016,Fresh Broccoli,Fresh Produce,103.0,73.43,4,1,94,9682.0,6,1339.0,12,881.16
+SKU-017,French Beans,Fresh Produce,124.0,87.38,3,1,332,41168.0,24,7068.0,51,4456.38
+SKU-018,Red Carrot,Fresh Produce,129.0,92.41,2,1,428,55212.0,26,6966.0,50,4620.5
+SKU-019,Tender Coconut,Fresh Produce,189.0,139.22,4,1,154,29106.0,14,6048.0,17,2366.74
+SKU-020,Lemon Pack,Fresh Produce,178.0,123.5,2,1,198,35244.0,11,3916.0,47,5804.5
+SKU-021,Iceberg Lettuce,Fresh Produce,190.0,136.68,3,1,334,63460.0,24,11590.0,26,3553.68
+SKU-022,Ginger Root,Fresh Produce,87.0,65.34,2,1,140,12180.0,12,2523.0,26,1698.84
+SKU-023,Garlic Pods,Fresh Produce,146.0,103.64,2,1,351,51246.0,24,8176.0,77,7980.28
+SKU-024,Mint Leaves,Fresh Produce,112.0,80.85,3,1,210,23520.0,17,3584.0,47,3799.95
+SKU-025,A2 Toned Milk,Dairy & Bakery,164.0,129.76,3,1,132,21648.0,5,1476.0,34,4411.84
+SKU-026,Greek Yogurt,Dairy & Bakery,116.0,84.68,6,1,251,29116.0,13,3132.0,42,3556.56
+SKU-027,Malai Paneer,Dairy & Bakery,96.0,69.92,5,1,138,13248.0,12,2304.0,9,629.28
+SKU-028,Salted Butter,Dairy & Bakery,60.0,42.58,2,1,434,26040.0,42,4320.0,51,2171.58
+SKU-029,Cheddar Slices,Dairy & Bakery,186.0,138.03,3,1,183,34038.0,5,2604.0,51,7039.53
+SKU-030,Sourdough Loaf,Dairy & Bakery,48.0,34.95,5,1,315,15120.0,22,2400.0,43,1502.85
+SKU-031,Multigrain Bread,Dairy & Bakery,72.0,52.92,4,1,152,10944.0,17,2232.0,17,899.64
+SKU-032,Butter Croissant,Dairy & Bakery,199.0,149.37,2,1,418,83182.0,33,13333.0,50,7468.5
+SKU-033,Brown Eggs 6pk,Dairy & Bakery,177.0,131.2,2,1,183,32391.0,7,2655.0,45,5904.0
+SKU-034,Cold Coffee,Dairy & Bakery,238.0,182.14,4,1,379,90202.0,41,16184.0,20,3642.8
+SKU-035,Probiotic Curd,Dairy & Bakery,74.0,55.63,6,1,316,23384.0,23,4218.0,19,1056.97
+SKU-036,Whipped Cream,Dairy & Bakery,99.0,74.34,4,1,329,32571.0,21,4653.0,50,3717.0
+SKU-037,Mozzarella Block,Dairy & Bakery,151.0,116.77,4,1,167,25217.0,14,4832.0,24,2802.48
+SKU-038,Brioche Buns,Dairy & Bakery,211.0,168.34,4,1,462,97482.0,23,12238.0,78,13130.52
+SKU-039,Almond Milk,Dairy & Bakery,151.0,112.43,2,1,102,15402.0,5,1812.0,23,2585.89
+SKU-040,Garlic Baguette,Dairy & Bakery,68.0,49.92,3,1,658,44744.0,24,4080.0,158,7887.36
+SKU-041,Chocolate Muffin,Dairy & Bakery,107.0,75.8,2,1,140,14980.0,14,3103.0,13,985.4
+SKU-042,Buttermilk,Dairy & Bakery,72.0,54.93,4,1,166,11952.0,9,1296.0,34,1867.62
+SKU-043,Ricotta Cup,Dairy & Bakery,233.0,164.2,3,1,387,90171.0,28,11883.0,55,9031.0
+SKU-044,Oat Milk,Dairy & Bakery,222.0,156.82,3,1,372,82584.0,38,15318.0,28,4390.96
+SKU-045,Cheese Spread,Dairy & Bakery,103.0,72.18,4,1,296,30488.0,12,3193.0,37,2670.66
+SKU-046,Milk Peda,Dairy & Bakery,210.0,149.24,6,1,329,69090.0,18,9240.0,23,3432.52
+SKU-047,Pav Buns 6pk,Dairy & Bakery,49.0,35.96,5,1,455,22295.0,44,4459.0,21,755.16
+SKU-048,Filter Coffee Decoction,Dairy & Bakery,189.0,146.24,5,1,165,31185.0,22,7371.0,10,1462.4
+SKU-049,Kettle Sea Salt Chips,Snacks & Beverages,37.0,23.75,101,0,225,8325.0,15,1073.0,2,47.5
+SKU-050,Roasted Makhana,Snacks & Beverages,114.0,72.54,144,0,538,61332.0,55,10602.0,3,217.62
+SKU-051,Sparkling Water,Snacks & Beverages,260.0,162.15,160,0,248,64480.0,15,9360.0,2,324.3
+SKU-052,Zero Cola Can,Snacks & Beverages,245.0,176.44,91,0,208,50960.0,7,4165.0,1,176.44
+SKU-053,Dark Chocolate 70%,Snacks & Beverages,253.0,173.1,101,0,146,36938.0,5,3036.0,1,173.1
+SKU-054,Peri Peri Nachos,Snacks & Beverages,126.0,81.33,108,0,398,50148.0,12,3402.0,5,406.65
+SKU-055,Matcha Iced Tea,Snacks & Beverages,220.0,161.46,101,0,331,72820.0,24,11660.0,3,484.38
+SKU-056,Protein Shake,Snacks & Beverages,254.0,174.37,117,0,346,87884.0,12,5080.0,6,1046.22
+SKU-057,Masala Peanuts,Snacks & Beverages,150.0,94.47,116,0,240,36000.0,10,3450.0,3,283.41
+SKU-058,Cold Brew Can,Snacks & Beverages,64.0,47.12,147,0,237,15168.0,12,1856.0,2,94.24
+SKU-059,Baked Pretzels,Snacks & Beverages,31.0,20.85,177,0,137,4247.0,5,341.0,2,41.7
+SKU-060,Cheese Popcorn,Snacks & Beverages,129.0,83.59,132,0,312,40248.0,21,5418.0,2,167.18
+SKU-061,Electrolyte Drink,Snacks & Beverages,96.0,62.06,165,0,76,7296.0,5,768.0,1,62.06
+SKU-062,Trail Mix Pouch,Snacks & Beverages,206.0,131.26,145,0,820,168920.0,73,24514.0,9,1181.34
+SKU-063,Ginger Ale,Snacks & Beverages,57.0,39.59,124,0,223,12711.0,5,570.0,3,118.77
+SKU-064,Oat Cookies,Snacks & Beverages,93.0,66.75,131,0,127,11811.0,4,744.0,2,133.5
+SKU-065,Kombucha Berry,Snacks & Beverages,224.0,164.93,164,0,136,30464.0,7,3360.0,1,164.93
+SKU-066,Salted Cashews,Snacks & Beverages,112.0,71.99,103,0,131,14672.0,9,1792.0,1,71.99
+SKU-067,Granola Bar,Snacks & Beverages,241.0,175.56,173,0,179,43139.0,14,7230.0,2,351.12
+SKU-068,Fruit Juice 1L,Snacks & Beverages,135.0,100.88,100,0,208,28080.0,11,3240.0,2,201.76
+SKU-069,Pita Chips,Snacks & Beverages,221.0,148.77,94,0,448,99008.0,36,15912.0,5,743.85
+SKU-070,Classic Hummus,Snacks & Beverages,221.0,151.25,118,0,229,50609.0,10,3757.0,3,453.75
+SKU-071,Peanut Butter Crunch,Snacks & Beverages,153.0,111.14,93,0,1173,179469.0,88,31518.0,7,777.98
+SKU-072,Instant Ramen,Snacks & Beverages,178.0,123.87,141,0,150,26700.0,10,3026.0,1,123.87
+SKU-073,Basmati Rice 5kg,Packaged Staples,488.0,405.45,248,0,338,164944.0,31,32696.0,3,1216.35
+SKU-074,Chakki Atta 5kg,Packaged Staples,258.0,214.42,347,0,247,63726.0,9,4128.0,3,643.26
+SKU-075,Toor Dal 1kg,Packaged Staples,185.0,142.05,360,0,191,35335.0,8,2960.0,3,426.15
+SKU-076,Cold Pressed Olive Oil,Packaged Staples,351.0,290.59,311,0,149,52299.0,9,7371.0,1,290.59
+SKU-077,Mustard Oil 1L,Packaged Staples,506.0,403.96,330,0,122,61732.0,6,6578.0,1,403.96
+SKU-078,Organic Honey,Packaged Staples,190.0,157.21,185,0,71,13490.0,4,1520.0,1,157.21
+SKU-079,Rolled Oats 1kg,Packaged Staples,346.0,279.2,177,0,268,92728.0,26,16608.0,3,837.6
+SKU-080,Poha Flakes,Packaged Staples,271.0,210.91,213,0,157,42547.0,6,2439.0,2,421.82
+SKU-081,Quinoa Pack,Packaged Staples,375.0,298.77,345,0,309,115875.0,14,12750.0,2,597.54
+SKU-082,Himalayan Pink Salt,Packaged Staples,503.0,392.98,328,0,240,120720.0,8,9557.0,2,785.96
+SKU-083,Turmeric Powder,Packaged Staples,417.0,339.47,275,0,297,123849.0,24,24186.0,3,1018.41
+SKU-084,Kashmiri Chilli,Packaged Staples,343.0,261.55,290,0,172,58996.0,8,6517.0,1,261.55
+SKU-085,Moong Dal 1kg,Packaged Staples,360.0,278.89,143,0,249,89640.0,5,5040.0,2,557.78
+SKU-086,Kabuli Chana,Packaged Staples,399.0,300.73,153,0,148,59052.0,7,5187.0,1,300.73
+SKU-087,Brown Sugar,Packaged Staples,276.0,212.09,312,0,86,23736.0,7,4416.0,1,212.09
+SKU-088,Desi Ghee 500ml,Packaged Staples,398.0,330.92,265,0,200,79600.0,14,9950.0,2,661.84
+SKU-089,Ragi Flour,Packaged Staples,83.0,66.24,260,0,185,15355.0,7,1494.0,2,132.48
+SKU-090,Soy Sauce,Packaged Staples,485.0,385.92,316,0,65,31525.0,2,1940.0,1,385.92
+SKU-091,Whole Wheat Pasta,Packaged Staples,452.0,374.92,149,0,321,145092.0,13,13108.0,3,1124.76
+SKU-092,Tomato Puree,Packaged Staples,401.0,308.89,222,0,241,96641.0,15,12431.0,2,617.78
+SKU-093,Green Tea Bags,Packaged Staples,405.0,312.41,340,0,205,83025.0,11,10125.0,1,312.41
+SKU-094,Masala Chai Pack,Packaged Staples,314.0,259.31,197,0,188,59032.0,7,3768.0,3,777.93
+SKU-095,Besan Flour,Packaged Staples,324.0,260.98,227,0,344,111456.0,19,13284.0,3,782.94
+SKU-096,Semolina Suji,Packaged Staples,498.0,383.35,350,0,303,150894.0,16,18426.0,3,1150.05
+SKU-097,Liquid Detergent 1L,Personal & Home Care,457.0,283.12,726,0,179,81803.0,11,11882.0,2,566.24
+SKU-098,Dishwash Gel,Personal & Home Care,245.0,154.55,676,0,31,7595.0,2,980.0,0,0.0
+SKU-099,Floor Cleaner,Personal & Home Care,113.0,81.17,616,0,271,30623.0,9,1808.0,2,162.34
+SKU-100,Micellar Water,Personal & Home Care,334.0,219.04,473,0,85,28390.0,7,5010.0,0,0.0
+SKU-101,SPF 50 Sunscreen,Personal & Home Care,381.0,232.65,701,0,48,18288.0,1,762.0,1,232.65
+SKU-102,Charcoal Face Wash,Personal & Home Care,119.0,80.95,686,0,176,20944.0,16,3451.0,1,80.95
+SKU-103,Bamboo Toothbrush,Personal & Home Care,465.0,291.46,730,0,133,61845.0,13,11160.0,1,291.46
+SKU-104,Herbal Shampoo,Personal & Home Care,473.0,338.64,693,0,58,27434.0,3,3311.0,1,338.64
+SKU-105,Body Lotion,Personal & Home Care,570.0,394.58,649,0,86,49020.0,4,5130.0,1,394.58
+SKU-106,Hand Wash Refill,Personal & Home Care,600.0,431.54,378,0,195,117000.0,12,14400.0,2,863.08
+SKU-107,Kitchen Towels 2pk,Personal & Home Care,639.0,438.74,658,0,21,13419.0,3,3195.0,0,0.0
+SKU-108,Garbage Bags 30pk,Personal & Home Care,467.0,275.58,658,0,151,70517.0,6,6538.0,1,275.58
+SKU-109,Air Freshener,Personal & Home Care,550.0,392.91,671,0,75,41250.0,9,7700.0,1,392.91
+SKU-110,Fabric Conditioner,Personal & Home Care,482.0,296.75,549,0,149,71818.0,4,4338.0,2,593.5
+SKU-111,Deodorant Spray,Personal & Home Care,344.0,212.3,421,0,74,25456.0,5,3784.0,1,212.3
+SKU-112,Lip Balm,Personal & Home Care,150.0,87.42,624,0,55,8250.0,6,1800.0,0,0.0
+SKU-113,Sanitizing Wipes,Personal & Home Care,134.0,95.69,590,0,124,16616.0,6,1742.0,1,95.69
+SKU-114,Toilet Cleaner,Personal & Home Care,323.0,228.41,428,0,92,29716.0,2,1938.0,1,228.41
+SKU-115,Glass Spray,Personal & Home Care,424.0,258.74,532,0,151,64024.0,7,5088.0,1,258.74
+SKU-116,Cotton Pads,Personal & Home Care,343.0,201.53,418,0,120,41160.0,6,3430.0,1,201.53
+SKU-117,Shaving Foam,Personal & Home Care,393.0,247.24,621,0,194,76242.0,15,14934.0,1,247.24
+SKU-118,Hair Serum,Personal & Home Care,351.0,232.87,551,0,372,130572.0,32,28431.0,3,698.61
+SKU-119,Mosquito Repellent,Personal & Home Care,636.0,433.16,414,0,226,143736.0,12,16536.0,2,866.32
+SKU-120,Microfiber Cloths,Personal & Home Care,531.0,335.14,588,0,165,87615.0,10,9558.0,1,335.14

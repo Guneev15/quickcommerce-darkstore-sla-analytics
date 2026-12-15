@@ -1,0 +1,7 @@
+store_id,store_name,city,zone,picker_count,rider_pool_size,avg_radius_km
+DS-BLR-KOR,Koramangala Dark Store,Bengaluru,South Zone,6,20,1.65
+DS-BLR-IND,Indiranagar Dark Store,Bengaluru,East Zone,11,25,1.5
+DS-MUM-AND,Andheri West Dark Store,Mumbai,West Zone,9,21,2.35
+DS-MUM-POW,Powai Dark Store,Mumbai,Central Zone,9,11,1.75
+DS-DEL-GK2,Greater Kailash 2 Dark Store,Delhi NCR,North Zone,10,22,1.7
+DS-HYD-HIT,HITEC City Dark Store,Hyderabad,Tech Zone,8,17,1.85
