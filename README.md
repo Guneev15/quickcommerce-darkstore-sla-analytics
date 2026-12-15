@@ -1,5 +1,8 @@
 # ⚡ 10-Minute Delivery Dark-Store SLA & Rider Bottleneck Analyzer
 
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://quickcommerce-darkstore-sl-gigqtc7ptagcxvxl97t4zd.streamlit.app/)
+**Live Demo:** https://quickcommerce-darkstore-sl-gigqtc7ptagcxvxl97t4zd.streamlit.app/
+
 An end-to-end Quick-Commerce Operations & Supply Chain Analytics project built with **Python 3.12, SQLite, Pandas, Plotly, and Streamlit**.  
 It diagnoses *why* 10-minute grocery deliveries miss their **12-minute SLA threshold**, isolates store-level bottlenecks (**Pickers vs. Riders vs. Rain/Transit**), identifies inventory profit leaks (**Stockouts vs. Spoilage**), and quantifies staffing ROI via an interactive **What-If Simulator**.
 
